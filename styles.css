@@ -459,3 +459,29 @@ body.playing .eq i{animation-duration:calc(var(--s,1.4s)*.45)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .footer__contact{margin:.4rem 0 0;font-size:.95rem}
 .footer__contact a{color:var(--gold)}
+
+
+/* ---------- SEO microsites ---------- */
+.crumbs{font-size:.85rem;color:var(--muted);margin:0 0 1rem;letter-spacing:.02em}
+.crumbs a{color:var(--brass);text-decoration:none}
+.crumbs a:hover{text-decoration:underline}
+.crumbs span{color:var(--ivory)}
+.page-head__cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:1.6rem!important}
+.page-micro .page-head h1{font-size:clamp(2.3rem,10vw,4.6rem)}
+.faq details{border-top:1px solid var(--line);padding:0}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;padding:18px 36px 18px 0;font:500 1.15rem/1.35 var(--serif);position:relative;min-height:44px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:4px;top:14px;font:400 1.6rem var(--serif);color:var(--gold);transition:transform .25s var(--ease)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0 0 1.2rem;color:var(--muted);max-width:62ch}
+.faq summary:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.places a{display:block;color:inherit;text-decoration:none;height:100%}
+.places li:has(a){padding:0;transition:border-color .2s,transform .2s var(--ease)}
+.places li:has(a):hover{border-color:var(--gold);transform:translateY(-2px)}
+.places li a{padding:16px 14px 18px}
+.places a:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:10px}
+.places--wide{grid-template-columns:1fr}
+@media (min-width:700px){.places--wide,.page-micro .places{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:960px){.places--wide{grid-template-columns:repeat(3,1fr)}.page-micro .places{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:700px){.page-micro .beyond{grid-template-columns:repeat(3,1fr)}}
