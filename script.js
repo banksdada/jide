@@ -221,6 +221,18 @@ var AUDIO_FOLDER = "audio/";
       if (field) { field.classList.add("err"); field.focus(); }
     }
     var honey = form.querySelector('[name="_gotcha"]');
+    /* Invisible spam checks: nothing here asks the visitor to prove anything */
+    var opened = Date.now(), touched = false, MIN_SECONDS = 4, PAUSE_SECONDS = 30, MAX_LINKS = 1;
+    ["keydown", "pointerdown", "touchstart", "input"].forEach(function (t) {
+      form.addEventListener(t, function () { touched = true; }, { passive: true });
+    });
+    var LIMITS = { name: 80, email: 120, place: 120, msg: 2000 };
+    Object.keys(LIMITS).forEach(function (id) {
+      var f = form.querySelector("#" + id);
+      if (f) f.setAttribute("maxlength", LIMITS[id]);
+    });
+    function linkCount(s) { return (s.match(/(https?:\/\/|www\.)\S+/gi) || []).length; }
+    function lastSent() { try { return +sessionStorage.getItem("ja-form-sent") || 0; } catch (e) { return 0; } }
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       status.classList.remove("is-error"); status.textContent = "";
@@ -229,7 +241,20 @@ var AUDIO_FOLDER = "audio/";
         var r = rules[i], el = $(r.sel, form);
         if (!r.ok(el.value)) return fail(r.msg, el);
       }
-      if (honey && honey.value) return;
+      /* A filled trap field means a bot: look like it worked, send nothing */
+      if (honey && honey.value) { status.textContent = okMsg; return; }
+      /* Too fast, or no keyboard, mouse or touch used: ask for another go */
+      if (!touched || Date.now() - opened < MIN_SECONDS * 1000) {
+        return fail("Please check your details and press send again.");
+      }
+      /* Web links belong in an email, not a booking form: one is fine, more is a spam sign */
+      var allText = $all("input[name],textarea[name]", form).map(function (f) { return f.type === "hidden" || f.name === "_gotcha" ? "" : f.value; });
+      if (linkCount(allText.join(" ")) > MAX_LINKS || linkCount(form.querySelector("#name").value) > 0) {
+        return fail("Please remove web links from your enquiry. You can email " + BOOKINGS_EMAIL + " instead.", form.querySelector("#msg"));
+      }
+      if (Date.now() - lastSent() < PAUSE_SECONDS * 1000) {
+        return fail("Your enquiry was just sent. Please wait a moment before sending another.");
+      }
       if (!FORM_ENDPOINT) {
         var lines = [];
         $all("input[name],select[name],textarea[name]", form).forEach(function (f) {
@@ -243,7 +268,11 @@ var AUDIO_FOLDER = "audio/";
       }
       status.textContent = "Sending...";
       fetch(FORM_ENDPOINT, { method: "POST", headers: { "Accept": "application/json" }, body: new FormData(form) })
-        .then(function (r) { if (!r.ok) throw new Error(); form.reset(); status.textContent = okMsg; })
+        .then(function (r) {
+          if (!r.ok) throw new Error();
+          try { sessionStorage.setItem("ja-form-sent", String(Date.now())); } catch (e) {}
+          form.reset(); status.textContent = okMsg;
+        })
         .catch(function () { fail("Could not send. Check your connection and try again."); });
     });
   }
