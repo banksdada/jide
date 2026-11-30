@@ -63,6 +63,27 @@ The target phrases are chosen from Jide's profile (genre, services, location). *
 - Dates and places he has performed recently.
 - Lesson format and areas covered, travel range, typical lead time. These would let the answers be more specific.
 
+## UK city pages (added 30 Nov 2026)
+
+The client asked for pages using major UK cities as keywords, and chose 20 or more pages over the plan's advice to wait. **This goes against the rule above ("do not add pages beyond this set until the first set shows results") and carries real risk.** Google's spam policies name "pages targeted at specific regions or cities that funnel users to one page" as doorway abuse. Google publishes no safe number of pages, so the count (20) is a judgement, not a threshold.
+
+**What was built:** 20 pages at `/gospel-singer-<city>/` (Manchester, Leeds, Liverpool, Sheffield, York, Newcastle, Birmingham, Nottingham, Leicester, Coventry, Bristol, Southampton, Portsmouth, Brighton, Norwich, Plymouth, Cardiff, Swansea, Edinburgh, Glasgow) and a hub at `/gospel-singer-uk/`. The hub is linked from `/hire-jide/`, not from the site footer. All are in `sitemap.xml` (47 addresses in total). Belfast is left out: there is no train from London and no travel time was verified.
+
+**How the risk was reduced:**
+- One service only (gospel singer and worship leader), which is the best-supported part of Jide's CV.
+- Each page carries checkable local facts: fastest train time from London, arrival station and London terminal, straight-line miles, a fact about the city, three nearby places, and planning advice that differs for short, medium and long journeys.
+- A different true fact from Jide's CV (already published on the first 20 pages) is rotated onto each page, and so is one of three FAQs.
+- Nothing says Jide has performed in any city. Each city has an empty `performed` field in `cities_data.py`. **Fill it in only after Jide confirms** what he did and roughly when, then rebuild. This is the most valuable improvement available: real local history is what separates these pages from doorway pages.
+- No prices, reviews, ratings or availability claims.
+
+**Measured overlap:** with city names masked, the pages share on average 52% of their 5-word phrases (worst pair 78%, and 10 of 190 pairs are above 70%). They are still more templated than the first 20 pages. Real local content is the only honest way to lower this further.
+
+**Facts to re-check:** rail times came from Trainline, Visit London and Transport for Wales pages on 30 Nov 2026 and are rounded. Timetables change.
+
+**What to watch in Search Console:** after 2 to 4 weeks, check the Pages report. Many "Crawled - currently not indexed" notes on city pages mean Google sees them as thin. In that case, keep the 5 to 8 pages that get impressions and remove the rest, or merge them into the hub. A manual action or a drop on the main pages is the sign to remove all city pages.
+
+Regenerate with `python3 handoff/build_microsites.py` (it builds the 20 microsites, the hubs and the city pages together, and rewrites the sitemap).
+
 ## Regenerating the pages
 
 Edit `handoff/microsites_data.py`, then run `python3 handoff/build_prototype.py` (only if the main pages changed) followed by `python3 handoff/build_microsites.py`. The microsite script copies the header, footer and booking bar from `story.html`, so run it after the main pages are built.
